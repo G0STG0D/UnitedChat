@@ -76,7 +76,7 @@ public class QuizManager {
 
     public void stop() {
         stopScheduler();
-        endQuiz(null);
+        endQuiz(null, null);
     }
 
     public void reload() {
@@ -124,7 +124,7 @@ public class QuizManager {
                 return;
 
         if (QuizUtils.isCorrect(input.trim(), activeQuestion))
-            endQuiz(player);
+            endQuiz(player, input);
     }
 
     private boolean canAnswer(Player player) {
@@ -201,7 +201,7 @@ public class QuizManager {
 
             var remaining = endTime - System.currentTimeMillis();
             if (remaining <= 0) {
-                endQuiz(null);
+                endQuiz(null, null);
                 if (countdownTask != null) countdownTask.cancel();
                 return;
             }
@@ -212,7 +212,7 @@ public class QuizManager {
         }, 1L, 1L);
     }
 
-    private void endQuiz(Player winner) {
+    private void endQuiz(Player winner, String input) {
         if (activeQuestion == null || activeBossBar == null) return;
 
         var bar      = activeBossBar;
@@ -244,11 +244,12 @@ public class QuizManager {
             QuizUtils.getQuizEnabledPlayers(plugin).forEach(p ->
                     p.playSound(p.getLocation(), cfg.quizEndSoundName(), cfg.quizEndSoundVolume(), cfg.quizEndSoundPitch()));
 
+        var matched = QuizUtils.resolveAnswer(input, question);
         var answer = (question.type() == QuestionType.MULTIPLE_CHOICE)
-                ? QuizUtils.getCorrectLetter(question) + " " + question.correct().getFirst()
-                : question.correct().getFirst();
+                ? QuizUtils.getCorrectLetter(question) + " " + matched
+                : matched;
 
-        var ingameAnswer = question.correct().getFirst();
+        var ingameAnswer = matched;
         var annMsg = winner != null
                 ? cfg.quizCorrectAnnouncement().replace("%player%", winner.getName()).replace("%answer%", ingameAnswer)
                 : cfg.quizTimeoutAnnouncement().replace("%answer%", ingameAnswer);

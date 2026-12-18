@@ -8,7 +8,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.unitedlands.unitedchat.UnitedChat;
 import org.unitedlands.unitedchat.utils.Config;
-import org.unitedlands.utils.DiscordService;
+import org.unitedlands.utils.United;
 import org.yaml.snakeyaml.Yaml;
 
 import java.io.File;
@@ -68,6 +68,18 @@ public final class QuizUtils {
             case OPEN_TEXT, MATH_FORMULA, WORD_SCRAMBLE -> matchesCorrect(input, question);
 
         };
+    }
+
+    public static String resolveAnswer(String raw, Question question) {
+        var first = question.correct().getFirst();
+        if (raw == null || question.type() == QuestionType.MULTIPLE_CHOICE)
+            return first;
+
+        var input = raw.toLowerCase(Locale.ROOT).strip().replaceAll("[).]+$", "");
+        return question.correct().stream()
+                .filter(c -> c.equalsIgnoreCase(input))
+                .findFirst()
+                .orElse(first);
     }
 
     private static boolean matchesCorrect(String input, Question question) {
@@ -159,7 +171,7 @@ public final class QuizUtils {
                 .replace("%answer%", answer)
                 .replace("%question%", plainQuestion(question));
 
-        Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> DiscordService.sendDiscordEmbed(
+        Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> United.discord().sendEmbed(
                 webhookUrl,
                 "{\"embeds\":[{\"title\":\"Quiz finished\",\"description\":\"" + discordMsg + "\",\"color\":{color}}]}",
                 null,
