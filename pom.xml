@@ -13,7 +13,7 @@
 
     <groupId>org.unitedlands.unitedchat</groupId>
     <artifactId>UnitedChat</artifactId>
-    <version>3.4.8</version>
+    <version>3.4.9</version>
 
     <repositories>
         <repository>
